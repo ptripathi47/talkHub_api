@@ -2,6 +2,7 @@
 
 import { generateToken } from "../lib/utils.js";
 import * as userService from "../services/userService.js";
+import logger from "../lib/logger.js";
 
 // Signup a new user
 export const signup = async (req, res) => {
@@ -21,7 +22,7 @@ export const signup = async (req, res) => {
             message: "Account Created Successfully"
         });
     } catch (error) {
-        console.log(error.message);
+        logger.error(error.message);
         const statusCode = error.message === "Account Already exists" ? 400 : 500;
         res.status(statusCode).json({ success: false, message: error.message });
     }
@@ -40,7 +41,7 @@ export const login = async (req, res) => {
 
         res.status(200).json({ success: true, userData, token, message: "Login Successfully" });
     } catch (error) {
-        console.log(error.message);
+        logger.error(error.message);
         const statusCode = error.message === "Invalid credentials" ? 400 : 500;
         res.status(statusCode).json({ success: false, message: error.message });
     }
@@ -59,7 +60,7 @@ export const updateProfile = async (req, res) => {
         const updatedUser = await userService.updateUserProfile(userId, { profilePic, bio, fullName });
         res.status(200).json({ success: true, user: updatedUser });
     } catch (error) {
-        console.log(error.message);
+        logger.error(error.message);
         res.status(500).json({ success: false, message: error.message });
     }
 };
