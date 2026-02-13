@@ -1,5 +1,6 @@
 import { io, userSocketMap } from "../server.js";
 import * as messageService from "../services/messageService.js";
+import logger from "../lib/logger.js";
 
 // Get all users except the logged in user
 export const getUsersForSidebar = async (req, res) => {
@@ -7,10 +8,10 @@ export const getUsersForSidebar = async (req, res) => {
         const userId = req.user._id;
         const { filteredUsers, unseenMessages } = await messageService.getSidebarUsers(userId);
 
-        res.json({ success: true, users: filteredUsers, unseenMessages });
+        res.status(200).json({ success: true, users: filteredUsers, unseenMessages });
     } catch (error) {
-        console.log(error.message);
-        res.json({ success: false, message: error.message });
+        logger.error(error.message);
+        res.status(500).json({ success: false, message: error.message });
     }
 };
 
@@ -22,10 +23,10 @@ export const getMessages = async (req, res) => {
 
         const messages = await messageService.getConversationMessages(myId, selectedUserId);
 
-        res.json({ success: true, messages });
+        res.status(200).json({ success: true, messages });
     } catch (error) {
-        console.log(error.message);
-        res.json({ success: false, message: error.message });
+        logger.error(error.message);
+        res.status(500).json({ success: false, message: error.message });
     }
 };
 
@@ -34,10 +35,10 @@ export const markMessageAsSeen = async (req, res) => {
     try {
         const { id } = req.params;
         await messageService.updateMessageStatus(id);
-        res.json({ success: true });
+        res.status(200).json({ success: true });
     } catch (error) {
-        console.log(error.message);
-        res.json({ success: false, message: error.message });
+        logger.error(error.message);
+        res.status(500).json({ success: false, message: error.message });
     }
 };
 
@@ -56,9 +57,9 @@ export const sendMessage = async (req, res) => {
             io.to(receiverSocketId).emit("newMessage", newMessage);
         }
 
-        res.json({ success: true, newMessage });
+        res.status(201).json({ success: true, newMessage });
     } catch (error) {
-        console.log(error.message);
-        res.json({ success: false, message: error.message });
+        logger.error(error.message);
+        res.status(500).json({ success: false, message: error.message });
     }
 };
